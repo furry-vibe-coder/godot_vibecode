@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/moody_sky.gdshader" id="1_moody_sky_shader"]
+
+[resource]
+shader = ExtResource("1_moody_sky_shader")

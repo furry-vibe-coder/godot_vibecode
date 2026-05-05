@@ -1,0 +1,75 @@
+[gd_scene load_steps=7 format=3 uid="uid://ck53e1a7lplef"]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
+[ext_resource type="Environment" path="res://world_environment.tres" id="3_env"]
+[ext_resource type="Material" path="res://materials/horror_post_material.tres" id="4_post_mat"]
+[ext_resource type="Script" path="res://scripts/fps_counter.gd" id="5_fps"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.2
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_game")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("3_env")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.907673, -0.322635, -0.269506, 0, 0.641575, -0.767061, 0.41968, 0.696221, 0.58223, 0, 0, 0)
+light_color = Color(0.36, 0.34, 0.30, 1)
+light_energy = 0.34
+shadow_enabled = false
+directional_shadow_max_distance = 60.0
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.95, 2)
+script = ExtResource("2_player")
+
+[node name="Head" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+fov = 80.0
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 0.997564, 0.0697565, 0, -0.0697565, 0.997564, 0, -0.05, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 4.4
+spot_range = 30.0
+spot_angle = 41.0
+spot_angle_attenuation = 0.8
+shadow_enabled = false
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="MazeRoot" type="Node3D" parent="."]
+
+[node name="MonsterRoot" type="Node3D" parent="."]
+
+[node name="PostFX" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="ColorRect" type="ColorRect" parent="PostFX"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = ExtResource("4_post_mat")
+color = Color(1, 1, 1, 1)
+
+[node name="FPSCounter" type="Label" parent="PostFX"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 140.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.92, 0.92, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "FPS: 0"
+script = ExtResource("5_fps")

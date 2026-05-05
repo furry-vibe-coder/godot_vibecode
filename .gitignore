@@ -1,0 +1,27 @@
+# Godot import/cache data (generated)
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+
+# Build/export artifacts
+*.exe
+*.apk
+*.aab
+*.ipa
+*.x86_64
+*.zip
+build/
+bin/
+dist/
+
+# Mono/C# (if enabled later)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
