@@ -4,6 +4,18 @@ extends CharacterBody3D
 @export var acceleration: float = 5.0
 @export var attack_range: float = 1.2
 @export var repath_interval: float = 0.45
+@export var howl_sound_paths: PackedStringArray = PackedStringArray([
+	"res://sfx/Howling 004.wav",
+	"res://sfx/Howling 005.wav",
+	"res://sfx/Howling 006.wav"
+])
+@export var howl_trigger_distance: float = 16.0
+@export var howl_interval_min: float = 1.5
+@export var howl_interval_max: float = 4.5
+@export var frenzy_trigger_distance: float = 7.0
+@export var frenzy_speed_multiplier: float = 1.9
+@export var frenzy_duration: float = 1.2
+@export var frenzy_cooldown: float = 1.8
 
 var _target: Node3D
 var _game: Node
@@ -13,10 +25,22 @@ var _path_world: Array[Vector3] = []
 var _repath_in: float = 0.0
 var _cell_size: float = 4.0
 var _maze_size: Vector2i = Vector2i(1, 1)
+var _howl_in: float = 0.0
+var _howl_player: AudioStreamPlayer3D
+var _frenzy_in: float = 0.0
+var _frenzy_cooldown_in: float = 0.0
 
 
 func _ready() -> void:
 	_repath_in = 0.1
+	_howl_in = 0.6
+	_howl_player = AudioStreamPlayer3D.new()
+	_howl_player.name = "HowlAudio"
+	_howl_player.max_distance = 40.0
+	_howl_player.unit_size = 2.0
+	_howl_player.volume_db = -5.0
+	_howl_player.max_polyphony = 3
+	add_child(_howl_player)
 
 
 func set_target(target: Node3D) -> void:
@@ -37,18 +61,23 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	_update_howl(delta)
+
 	_repath_in -= delta
 	if _repath_in <= 0.0:
 		_repath_in = repath_interval
 		_update_path_to_target()
 
 	var flat_to_target := _flat_dir_to(_target.global_position)
+	var chase_speed := _compute_chase_speed(flat_to_target.length(), delta)
 	if flat_to_target.length() <= attack_range:
 		desired_velocity = Vector3.ZERO
 	else:
 		desired_velocity = _follow_path_velocity()
 		if desired_velocity.length() < 0.01:
-			desired_velocity = flat_to_target.normalized() * (move_speed * 0.6)
+			desired_velocity = flat_to_target.normalized() * (chase_speed * 0.6)
+		else:
+			desired_velocity = desired_velocity.normalized() * chase_speed
 		if desired_velocity.length() > 0.001:
 			var face_dir := Vector3(desired_velocity.x, 0.0, desired_velocity.z)
 			look_at(global_position + face_dir, Vector3.UP)
@@ -166,3 +195,65 @@ func _cell_center_world(c: Vector2i) -> Vector3:
 func _flat_dir_to(world_pos: Vector3) -> Vector3:
 	var d := world_pos - global_position
 	return Vector3(d.x, 0.0, d.z)
+
+
+func _update_howl(delta: float) -> void:
+	if _howl_player == null or _target == null:
+		return
+	var dist := global_position.distance_to(_target.global_position)
+	if dist > howl_trigger_distance:
+		_howl_in = min(_howl_in, 1.0)
+		return
+
+	_howl_in -= delta
+	if _howl_in > 0.0:
+		return
+
+	var stream := _pick_random_howl_stream()
+	if stream == null:
+		_howl_in = 1.0
+		return
+	_howl_player.stream = stream
+
+	if dist <= 3.5:
+		_howl_in = randf_range(0.55, 1.2)
+		_howl_player.volume_db = 1.0
+	elif dist <= 7.0:
+		_howl_in = randf_range(0.9, 1.8)
+		_howl_player.volume_db = -1.5
+	else:
+		_howl_in = randf_range(howl_interval_min, howl_interval_max)
+		_howl_player.volume_db = -5.0
+
+	_howl_player.pitch_scale = randf_range(0.88, 1.07)
+	_howl_player.play()
+
+
+func _pick_random_howl_stream() -> AudioStream:
+	if howl_sound_paths.is_empty():
+		return null
+	var shuffled: Array = howl_sound_paths.duplicate()
+	shuffled.shuffle()
+	for p_any in shuffled:
+		var path := String(p_any)
+		if ResourceLoader.exists(path):
+			var stream := load(path) as AudioStream
+			if stream:
+				return stream
+	return null
+
+
+func _compute_chase_speed(distance_to_target: float, delta: float) -> float:
+	_frenzy_in = max(0.0, _frenzy_in - delta)
+	_frenzy_cooldown_in = max(0.0, _frenzy_cooldown_in - delta)
+
+	if distance_to_target <= frenzy_trigger_distance and _frenzy_in <= 0.0 and _frenzy_cooldown_in <= 0.0:
+		_frenzy_in = frenzy_duration
+		_frenzy_cooldown_in = frenzy_cooldown
+
+	if _frenzy_in > 0.0:
+		return move_speed * frenzy_speed_multiplier
+
+	if distance_to_target <= frenzy_trigger_distance:
+		return move_speed * 1.18
+	return move_speed

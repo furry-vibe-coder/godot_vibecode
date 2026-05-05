@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cynvy4oevxk64"
+path="res://.godot/imported/Howling 004.wav-33566bb66ab2bced9bdaa3809ca963d8.sample"
+
+[deps]
+
+source_file="res://sfx/Howling 004.wav"
+dest_files=["res://.godot/imported/Howling 004.wav-33566bb66ab2bced9bdaa3809ca963d8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

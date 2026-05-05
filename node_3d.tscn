@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://c41hfbppnp8tl" path="res://scripts/fps_counter.gd" id="5_fps"]
 [ext_resource type="Script" uid="uid://cbo6q4wn53c3u" path="res://scripts/minimap.gd" id="6_minimap"]
 [ext_resource type="PackedScene" uid="uid://nrltk7av34vq" path="res://models/enemy.glb" id="7_wc5p8"]
+[ext_resource type="AudioStream" path="res://audio/horror_agony.mp3" id="8_bgm"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -23,6 +24,12 @@ transform = Transform3D(0.907673, -0.322635, -0.269506, 0, 0.641575, -0.767061, 
 light_color = Color(0.36, 0.34, 0.3, 1)
 light_energy = 0.34
 directional_shadow_max_distance = 60.0
+
+[node name="BGM" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_bgm")
+volume_db = -9.0
+autoplay = true
+bus = &"Master"
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1626033819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.95, 2)
