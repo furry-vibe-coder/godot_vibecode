@@ -5,17 +5,17 @@
 [resource]
 background_mode = 2
 sky = ExtResource("1_moody_sky")
-background_energy_multiplier = 0.82
+background_energy_multiplier = 0.9
 ambient_light_source = 1
-ambient_light_color = Color(0.07, 0.06, 0.06, 1)
-ambient_light_energy = 0.96
+ambient_light_color = Color(0.13, 0.17, 0.24, 1)
+ambient_light_energy = 1.28
 tonemap_mode = 2
-tonemap_exposure = 1.1
+tonemap_exposure = 1.14
 fog_enabled = true
-fog_light_color = Color(0.10, 0.07, 0.05, 1)
-fog_light_energy = 0.15
-fog_sky_affect = 0.1
-fog_density = 0.008
+fog_light_color = Color(0.10, 0.12, 0.16, 1)
+fog_light_energy = 0.2
+fog_sky_affect = 0.22
+fog_density = 0.013
 ssao_enabled = true
 ssao_radius = 1.8
 ssao_intensity = 2.0

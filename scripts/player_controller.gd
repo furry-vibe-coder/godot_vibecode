@@ -36,6 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	elif event.is_action_pressed("flashlight_toggle"):
 		_flashlight.visible = not _flashlight.visible
+	elif event.is_action_pressed("quit_game"):
+		get_tree().quit()
 
 
 func _physics_process(delta: float) -> void:
@@ -66,6 +68,7 @@ func _setup_input_map() -> void:
 	InputMap.add_action("jump")
 	InputMap.add_action("mouse_capture")
 	InputMap.add_action("flashlight_toggle")
+	InputMap.add_action("quit_game")
 
 	_add_key("move_forward", KEY_W)
 	_add_key("move_back", KEY_S)
@@ -74,6 +77,7 @@ func _setup_input_map() -> void:
 	_add_key("run", KEY_SHIFT)
 	_add_key("jump", KEY_SPACE)
 	_add_key("flashlight_toggle", KEY_F)
+	_add_key("quit_game", KEY_F10)
 	_add_mouse_button("mouse_capture", MOUSE_BUTTON_LEFT)
 
 

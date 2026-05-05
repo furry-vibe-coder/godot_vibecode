@@ -36,11 +36,12 @@ fov = 80.0
 
 [node name="Flashlight" type="SpotLight3D" parent="Player/Head/Camera3D"]
 transform = Transform3D(1, 0, 0, 0, 0.997564, 0.0697565, 0, -0.0697565, 0.997564, 0, -0.05, 0)
-light_color = Color(1, 0.94, 0.86, 1)
-light_energy = 4.4
-spot_range = 30.0
-spot_angle = 41.0
-spot_angle_attenuation = 0.8
+light_color = Color(0.94, 0.96, 1, 1)
+light_energy = 4.9
+light_specular = 0.35
+spot_range = 45.0
+spot_angle = 48.0
+spot_angle_attenuation = 0.55
 shadow_enabled = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape3D_player")
