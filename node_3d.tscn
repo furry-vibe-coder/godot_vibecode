@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://ck53e1a7lplef"]
+[gd_scene load_steps=8 format=3 uid="uid://ck53e1a7lplef"]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Environment" path="res://world_environment.tres" id="3_env"]
 [ext_resource type="Material" path="res://materials/horror_post_material.tres" id="4_post_mat"]
 [ext_resource type="Script" path="res://scripts/fps_counter.gd" id="5_fps"]
+[ext_resource type="Script" path="res://scripts/minimap.gd" id="6_minimap"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -74,3 +75,15 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "FPS: 0"
 script = ExtResource("5_fps")
+
+[node name="MiniMap" type="Control" parent="PostFX"]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -236.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 236.0
+mouse_filter = 2
+script = ExtResource("6_minimap")

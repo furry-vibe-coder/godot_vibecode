@@ -6,12 +6,14 @@ const CELL_SIZE := 4.0
 @export var maze_width: int = 18
 @export var maze_height: int = 18
 @export var wall_thickness: float = 0.28
+@export var inspection_mode: bool = true
 
 @onready var _maze_root: Node3D = $MazeRoot
 @onready var _monster_root: Node3D = $MonsterRoot
 @onready var _player: CharacterBody3D = $Player
 
 var _maze_wall_nodes: Array[Node3D] = []
+var _maze_data: Array = []
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _build_maze() -> void:
 	var floor_material := load("res://materials/floor_material.tres") as Material
 
 	var maze := _generate_maze(maze_width, maze_height)
+	_maze_data = maze
 	var floor_mesh := BoxMesh.new()
 	floor_mesh.size = Vector3(CELL_SIZE, 0.08, CELL_SIZE)
 	var wall_mesh := BoxMesh.new()
@@ -131,6 +134,26 @@ func _cell_to_world(x: int, y: int) -> Vector3:
 	return Vector3((x - maze_width * 0.5) * CELL_SIZE, 0.0, (y - maze_height * 0.5) * CELL_SIZE)
 
 
+func get_maze() -> Array:
+	return _maze_data
+
+
+func get_cell_size() -> float:
+	return CELL_SIZE
+
+
+func get_maze_dimensions() -> Vector2i:
+	return Vector2i(maze_width, maze_height)
+
+
+func world_to_cell(world_pos: Vector3) -> Vector2i:
+	var x_f := world_pos.x / CELL_SIZE + maze_width * 0.5
+	var y_f := world_pos.z / CELL_SIZE + maze_height * 0.5
+	var x := int(clamp(round(x_f), 0.0, float(maze_width - 1)))
+	var y := int(clamp(round(y_f), 0.0, float(maze_height - 1)))
+	return Vector2i(x, y)
+
+
 func _generate_maze(width: int, height: int) -> Array:
 	var maze: Array = []
 	for y in height:
@@ -210,9 +233,11 @@ func _spawn_monster() -> void:
 		child.queue_free()
 
 	var monster := CharacterBody3D.new()
-	monster.set_script(load("res://scripts/monster.gd"))
 	monster.name = "Monster"
-	monster.position = _cell_to_world(maze_width - 1, maze_height - 1) + Vector3(0.0, 0.8, 0.0)
+	if inspection_mode:
+		monster.position = _player.global_position + Vector3(2.2, 0.0, -1.8)
+	else:
+		monster.position = _cell_to_world(maze_width - 1, maze_height - 1) + Vector3(0.0, 0.8, 0.0)
 	_monster_root.add_child(monster)
 
 	var collision := CollisionShape3D.new()
@@ -259,5 +284,7 @@ func _spawn_monster() -> void:
 	monster.add_child(left_eye)
 	monster.add_child(right_eye)
 
-	if monster.has_method("set_target"):
-		monster.call("set_target", _player)
+	if not inspection_mode:
+		monster.set_script(load("res://scripts/monster.gd"))
+		if monster.has_method("set_target"):
+			monster.call("set_target", _player)
