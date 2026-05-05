@@ -80,6 +80,9 @@ func _draw() -> void:
 	if _enemy == null:
 		_enemy = _game.get_node_or_null("MonsterRoot/Monster")
 	if _enemy:
+		var model_node: Node3D = _enemy.get_node_or_null("LookPivot/Model")
+		var look_node: Node3D = _enemy.get_node_or_null("LookPivot")
+		var dir_node: Node3D = model_node if model_node else (look_node if look_node else _enemy)
 		var epos: Vector3 = _enemy.global_position
 		var ex_world: float = epos.x / cell_size_world + float(maze_w) * 0.5
 		var ey_world: float = epos.z / cell_size_world + float(maze_h) * 0.5
@@ -87,3 +90,6 @@ func _draw() -> void:
 		e2.x = clamp(e2.x, origin.x, origin.x + map_size.x)
 		e2.y = clamp(e2.y, origin.y, origin.y + map_size.y)
 		draw_circle(e2, marker_radius, enemy_color)
+		var edir3: Vector3 = -dir_node.global_transform.basis.z
+		var edir2: Vector2 = Vector2(edir3.x, edir3.z).normalized()
+		draw_line(e2, e2 + edir2 * dir_len, enemy_color, max(1.0, thick))
